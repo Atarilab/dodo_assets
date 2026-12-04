@@ -11,7 +11,8 @@ applying it as a torque is unstable at these gains with a 2 ms step. The
 controller only holds joint angles: it does not balance. Expect the robot to
 stand still, survive small pushes and fall over from larger ones.
 
-    python3 scripts/pd_stand.py                         # viewer, "home" pose
+    python3 scripts/pd_stand.py                         # viewer, "stand" pose
+    python3 scripts/pd_stand.py --pose home             # tips over backwards (measured COM)
     python3 scripts/pd_stand.py --pose straight         # legs straight
     python3 scripts/pd_stand.py --push 5                # 5 N forward push for 0.1 s at t = 1 s
     python3 scripts/pd_stand.py --kp 35 35 12 14 --kd 2.96 2.96 1.73 1.87 --armature 0.1
@@ -35,7 +36,7 @@ GROUPS = ("hip", "upper_leg", "lower_leg", "foot")  # joint name = <group>_<side
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--pose", default="home", help="keyframe of mjcf/scene.xml to hold: home | straight (default home)")
+    p.add_argument("--pose", default="stand", help="keyframe of mjcf/scene.xml to hold: stand | home | straight (default stand)")
     p.add_argument("--kp", type=float, nargs=4, metavar=GROUPS, help="stiffness [Nm/rad] per joint group (default: scene.xml)")
     p.add_argument("--kd", type=float, nargs=4, metavar=GROUPS, help="damping [Nm s/rad] per joint group (default: scene.xml)")
     p.add_argument("--armature", type=float, help="motor armature [kg m^2] for all joints (default: scene.xml)")

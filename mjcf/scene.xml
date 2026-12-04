@@ -7,8 +7,9 @@
 
        Everything below is a simulation choice, not robot data (the URDF has no
        actuator model). Values were chosen so that the PD controller alone holds
-       the robot upright in both keyframes (scripts/pd_stand.py); a policy has
-       to do the actual balancing. -->
+       the robot upright (scripts/pd_stand.py; with the measured COM of
+       2026-12-04 only `stand` does: `home` and `straight` tip over backwards,
+       as the robot does); a policy has to do the actual balancing. -->
 
   <default>
     <!-- Motor armature (reflected rotor inertia) for every robot joint. This
@@ -83,14 +84,21 @@
        ctrl = the same joint angles, so the PD targets hold the pose. Base
        heights put the foot boxes on the floor (0.1 mm clearance or less). -->
   <keyframe>
-    <!-- Bent-leg standing pose (Genesis default_joint_angles); hip pitch + knee
-         + ankle = 0, so the feet stay parallel to the body. -->
+    <!-- Bent-leg pose (Genesis default_joint_angles); hip pitch + knee + ankle
+         = 0, so the feet stay parallel to the body. With the measured COM it tips
+         over backwards under PD, as the robot does: `stand` is the one that stands. -->
     <key name="home"
-      qpos="0 0 0.4168 1 0 0 0  0 0.45 -1.0 0.55  0 0.45 -1.0 0.55"
+      qpos="0 0 0.4068 1 0 0 0  0 0.45 -1.0 0.55  0 0.45 -1.0 0.55"
       ctrl="0 0.45 -1.0 0.55  0 0.45 -1.0 0.55"/>
+    <!-- The pose the robot stands in on the floor under PD (2026-11-25..12-04):
+         dodo_startup.py's pose home with stance 0.1, legs-back 0.2, squat 0.175.
+         Measured there: whole-robot COM 41 mm in front of the heel (README). -->
+    <key name="stand"
+      qpos="0 0 0.3651 1 0 0 0  -0.1 0.825 -1.35 0.525  0.1 0.825 -1.35 0.525"
+      ctrl="-0.1 0.825 -1.35 0.525  0.1 0.825 -1.35 0.525"/>
     <!-- All joints zero: legs straight down, the URDF's zero configuration. -->
     <key name="straight"
-      qpos="0 0 0.4468 1 0 0 0  0 0 0 0  0 0 0 0"
+      qpos="0 0 0.4368 1 0 0 0  0 0 0 0  0 0 0 0"
       ctrl="0 0 0 0  0 0 0 0"/>
   </keyframe>
 

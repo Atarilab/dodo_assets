@@ -10,9 +10,13 @@
 
     Base link "body": x forward, y left, z up. Its origin lies on the hip-pitch
     axis, midway between the legs. All joints at 0 = legs straight down, with the
-    sole bottoms 0.447 m below that origin.
+    sole bottoms 0.437 m below that origin.
 
     2026-10-30: added the <mujoco> block below. See ../README.md.
+    2026-12-04: NOT the CAD any more for the mass of `body` (robot weighed 4.02 kg,
+    COM measured) and the soles (the 10 mm sole pads aren't fitted: foot_sole_*
+    are massless frames on the foot's underside, the foot boxes end there).
+    See ../README.md, "Mass and centre of mass".
     2026-11-03: ../mjcf/dodo_daimao.xml is the MJCF equivalent of this file;
     `python3 scripts/check_models.py` checks that the two (and ../imu_mount.json)
     agree. Keep them in sync when editing either.
@@ -26,15 +30,15 @@
 
   <link name="body">
     <inertial>
-      <origin xyz="0.0400134174279834 0.000424958598850349 0.084703437184713" rpy="0 0 0" />
-      <mass value="3.3120339029656" />
+      <origin xyz="-0.0601 0 0.0436304" rpy="0 0 0" />
+      <mass value="2.66017" />
       <inertia
-        ixx="0.0036507107824554"
-        ixy="1.13776918820647E-05"
-        ixz="1.24774298068495E-06"
-        iyy="0.00301790394894704"
-        iyz="-7.64189428427699E-08"
-        izz="0.00531086312471364" />
+        ixx="0.0271709"
+        ixy="0"
+        ixz="-0.00500042"
+        iyy="0.0232709"
+        iyz="0"
+        izz="0.0328281" />
     </inertial>
     <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
@@ -189,9 +193,9 @@
       </material>
     </visual>
     <collision>
-      <origin xyz="0.014 -0.005 -0.016" rpy="0 0 0" />
+      <origin xyz="0.014 -0.005 -0.011025" rpy="0 0 0" />
       <geometry>
-        <box size="0.095 0.034 0.0655" />
+        <box size="0.095 0.034 0.05555" />
       </geometry>
     </collision>
   </link>
@@ -207,25 +211,10 @@
 
   <link name="foot_sole_right">
     <inertial>
-      <origin xyz="-1.73472347597681E-17 0 0.00567169872058571" rpy="0 0 0" />
-      <mass value="0.0250241854392981" />
-      <inertia
-        ixx="1.87120561716279E-06"
-        ixy="-6.24808815328255E-22"
-        ixz="2.90222075573319E-21"
-        iyy="1.90049094994832E-05"
-        iyz="-3.78307469549735E-22"
-        izz="2.05068417159572E-05" />
-    </inertial>
-    <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="../meshes/foot_sole_right.STL" />
-      </geometry>
-      <material name="sole_r_mat">
-        <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
-      </material>
-    </visual>
+      <mass value="0" />
+      <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0" />
+    </inertial>
     <collision>
       <origin xyz="0.0 0.0 0.0032" rpy="0 0 0" />
       <geometry>
@@ -235,7 +224,7 @@
   </link>
 
   <joint name="foot_sole_right" type="fixed">
-    <origin xyz="0.01367 -0.0045502 -0.048801" rpy="0 0 0" />
+    <origin xyz="0.01367 -0.0045502 -0.038801" rpy="0 0 0" />
     <parent link="foot_right" />
     <child link="foot_sole_right" />
   </joint>
@@ -376,9 +365,9 @@
       </material>
     </visual>
     <collision>
-      <origin xyz="0.014 0.005 -0.016" rpy="0 0 0" />
+      <origin xyz="0.014 0.005 -0.011025" rpy="0 0 0" />
       <geometry>
-        <box size="0.095 0.034 0.0655" />
+        <box size="0.095 0.034 0.05555" />
       </geometry>
     </collision>
   </link>
@@ -394,25 +383,10 @@
 
   <link name="foot_sole_left">
     <inertial>
-      <origin xyz="-1.04083408558608E-17 2.77555756156289E-17 0.00567169872058565" rpy="0 0 0" />
-      <mass value="0.0250241854392981" />
-      <inertia
-        ixx="1.87123587595229E-06"
-        ixy="2.27693702921507E-08"
-        ixz="1.54018273619599E-22"
-        iyy="1.90048792406936E-05"
-        iyz="-2.17461054031225E-22"
-        izz="2.05068417159572E-05" />
-    </inertial>
-    <visual>
       <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <mesh filename="../meshes/foot_sole_left.STL" />
-      </geometry>
-      <material name="sole_l_mat">
-        <color rgba="0.792156862745098 0.819607843137255 0.933333333333333 1" />
-      </material>
-    </visual>
+      <mass value="0" />
+      <inertia ixx="0" ixy="0" ixz="0" iyy="0" iyz="0" izz="0" />
+    </inertial>
     <collision>
       <origin xyz="0.0 0.0 0.0032" rpy="0 0 0" />
       <geometry>
@@ -422,7 +396,7 @@
   </link>
 
   <joint name="foot_sole_left" type="fixed">
-    <origin xyz="0.0136701751849855 0.00459982071533604 -0.0488007300265155" rpy="0 0 0" />
+    <origin xyz="0.0136701751849855 0.00459982071533604 -0.0388007300265155" rpy="0 0 0" />
     <parent link="foot_left" />
     <child link="foot_sole_left" />
   </joint>

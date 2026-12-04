@@ -44,8 +44,8 @@ On macOS, run `pd_stand.py` with `mjpython` instead of `python3` (MuJoCo's passi
 | | |
 |---|---|
 | Degrees of freedom | 6 (floating base) + 8 actuated joints, 4 per leg |
-| Mass | 4.72 kg: body 3.31 kg, each leg 0.70 kg, IMU 5 g |
-| Height of the base origin | 0.447 m with straight legs, 0.417 m in the `home` pose |
+| Mass | 4.02 kg, weighed: body 2.66 kg, each leg 0.68 kg, IMU 5 g (the CAD said 4.72 kg: see [Mass and centre of mass](#mass-and-centre-of-mass)) |
+| Height of the base origin | 0.437 m with straight legs, 0.407 m in `home`, 0.365 m in `stand` |
 | Stance width | 0.30 m between the sole centres |
 | Base frame (`body`) | x forward, y left, z up; origin on the hip-pitch axis, midway between the legs |
 
@@ -86,11 +86,54 @@ projected gravity, and the x and z components of angular velocity.
 
 | key | joints (per leg: hip, upper_leg, lower_leg, foot) | base height |
 |---|---|---|
-| `home` | 0, 0.45, −1.0, 0.55 rad: the bent-leg standing pose used for training upstream | 0.4168 m |
-| `straight` | all 0: legs straight down (the URDF's zero configuration) | 0.4468 m |
+| `stand` | ±0.1 (hip roll: legs apart), 0.825, −1.35, 0.525 rad: the pose the real robot stands in under PD | 0.3651 m |
+| `home` | 0, 0.45, −1.0, 0.55 rad: the bent-leg pose used for training upstream | 0.4068 m |
+| `straight` | all 0: legs straight down (the URDF's zero configuration) | 0.4368 m |
 
-In both poses hip pitch + knee + ankle = 0, so the feet stay parallel to the body.
-The base heights put the feet on the floor.
+In all three poses hip pitch + knee + ankle = 0, so the soles stay parallel to the
+body in pitch (`stand`'s hip roll tilts them sideways by 0.1 rad). The base heights
+put the feet on the floor. With the measured centre of mass only `stand` stands
+under PD: `home` and `straight` tip over backwards, as `home` does on the robot.
+
+### Mass and centre of mass
+
+Measured on the robot on 2026-12-04; the CAD's values were wrong. The robot carries
+two CAN adapters, the e-stop, the ODrive boards and the IMU. It has **no** battery,
+onboard computer, camera, roof sensor or sole pads, all of which the CAD contains.
+
+* **Weight: 4.02 kg** (precision scale). The CAD's 4.72 kg includes those parts.
+* **Whole-robot COM in `stand`: 41 mm in front of the heel (±4 mm).** That is 7 mm
+  in front of the ankle axis, 43 % along the 95 mm sole. The CAD puts it at 105 mm,
+  past the toe. Method: the robot stands in a box on a board resting on two supports
+  L = 220 mm apart, the front one on a scale tared with the box. The scale reads
+  F = 2.85 kg, the heels are h = 115 mm from the rear support, and the COM is
+  F·L/W − h from the heel. The cables hung as they do whenever the robot stands.
+* **Geometry, by ruler: matches the CAD.** Joint axes, sole length, ankle-to-heel
+  and ankle-to-toe distances, and the body box all agree to 2 mm. Knee to ankle reads
+  190–200 mm against the model's 200. Ankle axis to the underside of the foot reads
+  43 mm against the model's 38.8 (open).
+
+What the model does with this:
+
+* `body` weighs 2.660 kg: 4.02 kg minus the other links, which keep their CAD
+  values (1.360 kg).
+* Its COM x is **−60.1 mm** (CAD +40.0), chosen so that the PD stand in `stand`
+  (scene.xml gains, settled) puts the whole-robot COM 41 mm in front of the heel.
+* COM y is 0. COM z (43.6 mm) and the inertia tensor are **estimates** from a parts
+  model: the two hip-roll Damiao 4340Ps (0.375 kg each, on the roll axes at
+  x = −73.5 mm), plus the remaining 1.91 kg spread like the body shell at uniform
+  density and centred so the total COM is right. The CAD tensor
+  (0.0037 / 0.0030 / 0.0053 kg·m²) was far too compact for a body this size.
+* `meshes/body.STL` no longer has the parts that aren't fitted (visual only). The
+  10 mm sole pads are gone: `foot_sole_*` stay as massless frames on the underside
+  of the foot (frameworks use their names), and the foot boxes end there. Every
+  height is 10 mm lower than before.
+
+**Not measured:** the COM height, the inertia, and how the mass splits between the
+body and the legs (the leg links keep their CAD masses). Randomise these in
+training. The measurement includes what hangs off the back (e-stop, CAN adapters,
+cables), so **measure again when the cabling or the payload changes**, e.g. an
+onboard computer or a battery.
 
 ## The model files
 
@@ -100,7 +143,9 @@ This is the SolidWorks export of the robot. Its kinematics, inertias, limits and
 collision boxes are unchanged from
 [liambansbach/legged-robot_rl_genesis](https://github.com/liambansbach/legged-robot_rl_genesis)
 @ `1cfa733` (`ressources/robots/dodo_daimao/`), where it was used to train a
-walking policy in Genesis. Since then two things were added:
+walking policy in Genesis, except for the mass, COM and inertia of `body` and the
+sole pads, which were replaced by measurements on 2026-12-04 (see
+[Mass and centre of mass](#mass-and-centre-of-mass)). Two things were added:
 
 * a `<mujoco><compiler fusestatic="false"/></mujoco>` block. MuJoCo merges links
   attached by fixed joints when it imports a URDF; this keeps them. Other
@@ -109,8 +154,8 @@ walking policy in Genesis. Since then two things were added:
   by `imu_locate.py`, a tool in `dodo_rl_hardware_S26` (see [IMU](#imu)). Do not
   edit that block by hand.
 
-Fixed links: `foot_sole_right` / `foot_sole_left` (origin on the bottom face of the
-sole) and `imu_link`. Load the URDF with a floating base; MuJoCo's own URDF import
+Fixed links: `foot_sole_right` / `foot_sole_left` (massless frames, origin on the
+underside of the foot: the robot has no sole pads) and `imu_link`. Load the URDF with a floating base; MuJoCo's own URDF import
 fixes the base to the world, so use the MJCF in MuJoCo.
 
 ### MJCF: `mjcf/dodo_daimao.xml`
@@ -131,7 +176,7 @@ choices: set them in your framework's actuator configuration, as mjlab does.
 ### Scene: `mjcf/scene.xml`
 
 Includes the robot and adds a floor, light, a 2 ms `implicitfast` time step,
-the two keyframes above, and simulation settings chosen so that a PD controller
+the three keyframes above, and simulation settings chosen so that a PD controller
 alone keeps the robot standing:
 
 | | hip | upper_leg | lower_leg | foot |
@@ -161,7 +206,7 @@ robot stays exactly where you put it.
 
 * Press **Space** to pause. MuJoCo enables the sliders in the right-hand
   **Joint** panel only while paused; drag them to set the joint angles.
-* **Simulation > Key** reloads `home` or `straight`.
+* **Simulation > Key** reloads `stand`, `home` or `straight`.
 * Keys **2** / **3** toggle the visual meshes and the collision boxes. **Shift+5**
   shows the IMU site.
 * The **Rendering** panel draws body frames, centres of mass, inertia boxes and
@@ -191,11 +236,11 @@ python3 scripts/pd_stand.py --armature 0          # the bare URDF model
 
 Expected results:
 
-* `home` and `straight` both stand. The body leans forward by a few degrees (max tilt
-  about 6° and 3°), because the knees and ankles give way slightly under the weight.
-* A 5 N push is survived in `home`. Pushes of about 10 N tip the robot over, because
-  a joint PD controller holds angles and does not balance. Balancing is the
-  policy's job.
+* `stand` stands; `home` and `straight` tip over backwards (the measured COM sits
+  further back than the CAD's; the real robot does the same in `home`).
+* A 5 N push is survived in `stand`. Bigger pushes tip the robot over, because a
+  joint PD controller holds angles and does not balance. Balancing is the policy's
+  job.
 * The Genesis training gains are too soft to stand on their own.
 * Without armature, the feet chatter and the robot falls even with the default gains.
 
@@ -248,7 +293,11 @@ measures the reaction to gravity, not gravity itself.
   lies inside its `foot_*_collision` box, whose bottom is 0.7 mm lower, so the
   ground touches `foot_*_collision`. Use those geoms (or both) for foot-contact
   sensing and rewards.
-* **Model accuracy.** Masses and inertias come from CAD, and the joint damping
-  (0.01) and zero friction from the export, not from measurements. Randomise
-  mass, friction, gains, armature and latency during training.
+* **Model accuracy.** The total mass and the whole-robot COM are measured (see
+  [Mass and centre of mass](#mass-and-centre-of-mass)). The body's COM height and
+  inertia are estimates, the legs' masses and inertias come from CAD, and the joint
+  damping (0.01) and zero friction come from the export. Randomise mass, COM,
+  inertia, friction, gains, armature and latency during training.
+* **Default pose.** Train around `stand`, the pose the robot stands in under PD.
+  `home` tips over backwards on the real robot.
 

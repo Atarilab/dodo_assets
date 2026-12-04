@@ -9,13 +9,13 @@ exactly where it is put.
 In the viewer:
   * Space pauses; the sliders of the right-hand "Joint" panel only work while
     paused (MuJoCo's rule). Drag them to set the joint angles [rad].
-  * Simulation > Key: load "home" or "straight" again.
+  * Simulation > Key: load "stand", "home" or "straight" again.
   * Keys 0-5 toggle geom groups: 2 = visual meshes, 3 = collision boxes.
     Shift+5 shows the IMU site (box with the chip's axes, see Rendering > Frame).
   * Rendering panel: Frame (body axes), Center of mass, Inertia, Joint (axes).
   * F2 info, F4 sensor plots; Tab / Shift+Tab hide the side panels.
 
-    python3 scripts/view_static.py                  # starts in "home"
+    python3 scripts/view_static.py                  # starts in "stand"
     python3 scripts/view_static.py --pose straight
     python3 scripts/view_static.py --no-viewer      # summary only
 """
@@ -99,7 +99,7 @@ def frozen_copy():
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--pose", default="home", help="keyframe to start from: home | straight (default home)")
+    p.add_argument("--pose", default="stand", help="keyframe to start from: stand | home | straight (default stand)")
     p.add_argument("--no-viewer", action="store_true", help="print the summary only")
     args = p.parse_args()
 
