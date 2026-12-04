@@ -32,7 +32,11 @@
 
     Frames: "body" is x forward, y left, z up, origin on the hip-pitch axis
     midway between the legs. All joints at 0 = legs straight down, sole bottoms
-    0.4468 m below the body origin.
+    0.4368 m below the body origin.
+
+    Mass, COM, inertia of `body` and the soles: measured/estimated 2026-12-04,
+    not CAD (../README.md, "Mass and centre of mass"). foot_sole_* are massless
+    frames on the underside of the foot: the robot has no sole pads.
 
     Contact: each foot_sole_*_collision box lies inside its foot_*_collision box,
     whose bottom is 0.7 mm lower, so ground contacts land on foot_*_collision
@@ -74,32 +78,30 @@
     <material name="upper_leg_r_mat" rgba="0.79216 0.81961 0.93333 1"/>
     <material name="lower_leg_r_mat" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
     <material name="foot_r_mat" rgba="0.79216 0.81961 0.93333 1"/>
-    <material name="sole_r_mat" rgba="0.792156862745098 0.819607843137255 0.933333333333333 1"/>
     <material name="hip_l_mat" rgba="1 1 1 1"/>
     <material name="upper_leg_l_mat" rgba="0.298039215686275 0.298039215686275 0.298039215686275 1"/>
     <material name="lower_leg_l_mat" rgba="0.752941176470588 0.752941176470588 0.752941176470588 1"/>
     <material name="foot_l_mat" rgba="0.792156862745098 0.819607843137255 0.933333333333333 1"/>
-    <material name="sole_l_mat" rgba="0.792156862745098 0.819607843137255 0.933333333333333 1"/>
 
     <mesh name="body" file="body.STL"/>
     <mesh name="hip_right" file="hip_right.STL"/>
     <mesh name="upper_leg_right" file="upper_leg_right.STL"/>
     <mesh name="lower_leg_right" file="lower_leg_right.STL"/>
     <mesh name="foot_right" file="foot_right.STL"/>
-    <mesh name="foot_sole_right" file="foot_sole_right.STL"/>
     <mesh name="hip_left" file="hip_left.STL"/>
     <mesh name="upper_leg_left" file="upper_leg_left.STL"/>
     <mesh name="lower_leg_left" file="lower_leg_left.STL"/>
     <mesh name="foot_left" file="foot_left.STL"/>
-    <mesh name="foot_sole_left" file="foot_sole_left.STL"/>
   </asset>
 
   <!-- fullinertia order: ixx iyy izz ixy ixz iyz. -->
   <worldbody>
-    <body name="body" pos="0 0 0.4468" childclass="dodo">
+    <body name="body" pos="0 0 0.4368" childclass="dodo">
       <freejoint name="floating_base_joint"/>
-      <inertial pos="0.0400134174279834 0.000424958598850349 0.084703437184713" mass="3.3120339029656"
-        fullinertia="0.0036507107824554 0.00301790394894704 0.00531086312471364 1.13776918820647E-05 1.24774298068495E-06 -7.64189428427699E-08"/>
+      <!-- Measured 2026-12-04 (README "Mass and centre of mass"): robot 4.02 kg, COM x
+           fitted to the measured whole-robot COM; z and inertia estimated. -->
+      <inertial pos="-0.0601 0 0.0436304" mass="2.66017"
+        fullinertia="0.0271709 0.0232709 0.0328281 0 -0.00500042 0"/>
       <geom class="visual" mesh="body" material="body_mat"/>
       <geom name="body_collision" class="collision" pos="0.02 0 0.095" size="0.135 0.105 0.05"/>
 
@@ -141,12 +143,10 @@
                 fullinertia="7.6539E-06 2.1846E-05 1.9541E-05 1.2526E-06 1.2845E-06 -1.281E-06"/>
               <joint name="foot_right" class="foot"/>
               <geom class="visual" mesh="foot_right" material="foot_r_mat"/>
-              <geom name="foot_right_collision" class="collision" pos="0.014 -0.005 -0.016" size="0.0475 0.017 0.03275"/>
+              <geom name="foot_right_collision" class="collision" pos="0.014 -0.005 -0.011025" size="0.0475 0.017 0.027775"/>
 
-              <body name="foot_sole_right" pos="0.01367 -0.0045502 -0.048801">
-                <inertial pos="-1.73472347597681E-17 0 0.00567169872058571" mass="0.0250241854392981"
-                  fullinertia="1.87120561716279E-06 1.90049094994832E-05 2.05068417159572E-05 -6.24808815328255E-22 2.90222075573319E-21 -3.78307469549735E-22"/>
-                <geom class="visual" mesh="foot_sole_right" material="sole_r_mat"/>
+              <body name="foot_sole_right" pos="0.01367 -0.0045502 -0.038801">
+                <inertial pos="0 0 0" mass="0" diaginertia="0 0 0"/>
                 <geom name="foot_sole_right_collision" class="collision" pos="0 0 0.0032" size="0.0475 0.011 0.0025"/>
               </body>
             </body>
@@ -181,12 +181,10 @@
                 fullinertia="7.65386250473635E-06 2.18460376730125E-05 1.95413933051716E-05 -1.25259932554362E-06 1.28450131584467E-06 1.28101667369989E-06"/>
               <joint name="foot_left" class="foot"/>
               <geom class="visual" mesh="foot_left" material="foot_l_mat"/>
-              <geom name="foot_left_collision" class="collision" pos="0.014 0.005 -0.016" size="0.0475 0.017 0.03275"/>
+              <geom name="foot_left_collision" class="collision" pos="0.014 0.005 -0.011025" size="0.0475 0.017 0.027775"/>
 
-              <body name="foot_sole_left" pos="0.0136701751849855 0.00459982071533604 -0.0488007300265155">
-                <inertial pos="-1.04083408558608E-17 2.77555756156289E-17 0.00567169872058565" mass="0.0250241854392981"
-                  fullinertia="1.87123587595229E-06 1.90048792406936E-05 2.05068417159572E-05 2.27693702921507E-08 1.54018273619599E-22 -2.17461054031225E-22"/>
-                <geom class="visual" mesh="foot_sole_left" material="sole_l_mat"/>
+              <body name="foot_sole_left" pos="0.0136701751849855 0.00459982071533604 -0.0388007300265155">
+                <inertial pos="0 0 0" mass="0" diaginertia="0 0 0"/>
                 <geom name="foot_sole_left_collision" class="collision" pos="0 0 0.0032" size="0.0475 0.011 0.0025"/>
               </body>
             </body>
